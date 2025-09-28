@@ -1,0 +1,69 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>旅程マップ（時刻付き）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,'Yu Gothic','Hiragino Kaku Gothic ProN','Noto Sans JP','Meiryo',sans-serif}
+  #map{height:70vh;width:100%;}
+  .wrap{padding:12px 16px}
+  table{border-collapse:collapse;width:100%;margin-top:10px}
+  th,td{border:1px solid #c7d4df;padding:6px 8px;font-size:14px}
+  th{background:#e6f2ff}
+  .legend{display:flex;gap:10px;margin:8px 0}
+  .badge{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="wrap">
+  <h2>旅程タイムライン</h2>
+  <div class="legend">
+    <span><span class="badge" style="background:#1976d2"></span>10/6</span>
+    <span><span class="badge" style="background:#43a047"></span>10/7</span>
+    <span><span class="badge" style="background:#ef6c00"></span>10/8</span>
+    <span><span class="badge" style="background:#8e24aa"></span>10/9</span>
+    <span><span class="badge" style="background:#d32f2f"></span>10/10</span>
+  </div>
+  <table>
+    <thead><tr><th>日付</th><th>場所</th><th>時刻（目安）</th></tr></thead>
+    <tbody>
+      <tr><td>10/6</td><td>大阪難波（出発 07:20）</td><td>07:20</td></tr><tr><td>10/6</td><td>宇治山田（09:13）</td><td>09:13</td></tr><tr><td>10/6</td><td>伊勢神宮・内宮（09:40 頃）</td><td>09:40</td></tr><tr><td>10/6</td><td>松阪（14:26 目安）</td><td>14:26</td></tr><tr><td>10/6</td><td>新宮（18:36〜19:31 着）</td><td>18:36 / 19:31</td></tr><tr><td>10/7</td><td>新宮駅（08:39 発）</td><td>08:39</td></tr><tr><td>10/7</td><td>熊野本宮大社（14:25 着）</td><td>14:25</td></tr><tr><td>10/7</td><td>新宮駅（18:34 着）</td><td>18:34</td></tr><tr><td>10/8</td><td>新宮 → 紀伊勝浦（朝 08:22/08:49）</td><td>朝</td></tr><tr><td>10/8</td><td>那智山（10:51 / 11:36 着）</td><td>10:51/11:36</td></tr><tr><td>10/8</td><td>那智の滝（午後）</td><td>午後</td></tr><tr><td>10/8</td><td>白浜（18:17 または 20:17 着）</td><td>18:17 / 20:17</td></tr><tr><td>10/9</td><td>白良浜（朝）</td><td>朝</td></tr><tr><td>10/9</td><td>三段壁洞窟（昼）</td><td>昼</td></tr><tr><td>10/9</td><td>とれとれ市場（午後）</td><td>午後</td></tr><tr><td>10/9</td><td>円月島（夕景 17:30 頃）</td><td>夕景</td></tr><tr><td>10/10</td><td>白浜（出発・例 10:00）</td><td>10:00 例</td></tr><tr><td>10/10</td><td>大阪（天王寺／新大阪 到着）</td><td>12:20〜12:30 目安</td></tr>
+    </tbody>
+  </table>
+  <p style="color:#555;font-size:13px">※ 位置は概略、時刻はドラフト（当日の運行で変動）。</p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  const stops = [{"day": "10/6", "label": "大阪難波（出発 07:20）", "lat": 34.6669, "lng": 135.5019, "time": "07:20", "group": "D1"}, {"day": "10/6", "label": "宇治山田（09:13）", "lat": 34.4872, "lng": 136.7114, "time": "09:13", "group": "D1"}, {"day": "10/6", "label": "伊勢神宮・内宮（09:40 頃）", "lat": 34.4553, "lng": 136.7255, "time": "09:40", "group": "D1"}, {"day": "10/6", "label": "松阪（14:26 目安）", "lat": 34.5795, "lng": 136.5286, "time": "14:26", "group": "D1"}, {"day": "10/6", "label": "新宮（18:36〜19:31 着）", "lat": 33.7242, "lng": 135.9912, "time": "18:36 / 19:31", "group": "D1"}, {"day": "10/7", "label": "新宮駅（08:39 発）", "lat": 33.7242, "lng": 135.9912, "time": "08:39", "group": "D2"}, {"day": "10/7", "label": "熊野本宮大社（14:25 着）", "lat": 33.8485, "lng": 135.7833, "time": "14:25", "group": "D2"}, {"day": "10/7", "label": "新宮駅（18:34 着）", "lat": 33.7242, "lng": 135.9912, "time": "18:34", "group": "D2"}, {"day": "10/8", "label": "新宮 → 紀伊勝浦（朝 08:22/08:49）", "lat": 33.626, "lng": 135.9409, "time": "朝", "group": "D3"}, {"day": "10/8", "label": "那智山（10:51 / 11:36 着）", "lat": 33.6692, "lng": 135.8886, "time": "10:51/11:36", "group": "D3"}, {"day": "10/8", "label": "那智の滝（午後）", "lat": 33.6676, "lng": 135.891, "time": "午後", "group": "D3"}, {"day": "10/8", "label": "白浜（18:17 または 20:17 着）", "lat": 33.6775, "lng": 135.376, "time": "18:17 / 20:17", "group": "D3"}, {"day": "10/9", "label": "白良浜（朝）", "lat": 33.679, "lng": 135.3635, "time": "朝", "group": "D4"}, {"day": "10/9", "label": "三段壁洞窟（昼）", "lat": 33.671, "lng": 135.3438, "time": "昼", "group": "D4"}, {"day": "10/9", "label": "とれとれ市場（午後）", "lat": 33.7006, "lng": 135.371, "time": "午後", "group": "D4"}, {"day": "10/9", "label": "円月島（夕景 17:30 頃）", "lat": 33.6887, "lng": 135.3534, "time": "夕景", "group": "D4"}, {"day": "10/10", "label": "白浜（出発・例 10:00）", "lat": 33.6775, "lng": 135.376, "time": "10:00 例", "group": "D5"}, {"day": "10/10", "label": "大阪（天王寺／新大阪 到着）", "lat": 34.6461, "lng": 135.5134, "time": "12:20〜12:30 目安", "group": "D5"}];
+  const colors = {D1:'#1976d2', D2:'#43a047', D3:'#ef6c00', D4:'#8e24aa', D5:'#d32f2f'};
+
+  const map = L.map('map').setView([34.2, 135.6], 7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap'}).addTo(map);
+
+  // group by group/day
+  const byGroup = {}
+  stops.forEach(s => { (byGroup[s.group] = byGroup[s.group] || []).push(s) });
+
+  const bounds = [];
+  stops.forEach(s => {
+    const m = L.marker([s.lat, s.lng]).addTo(map);
+    m.bindPopup(`<b>${s.day}</b><br/>${s.label}<br/><small>時刻：${s.time}</small>`);
+    bounds.push([s.lat, s.lng]);
+  });
+
+  // draw polylines per day
+  Object.entries(byGroup).forEach(([g, arr]) => {
+    const coords = arr.map(s => [s.lat, s.lng]);
+    L.polyline(coords, {color: colors[g], weight: 3, opacity: 0.9}).addTo(map);
+  });
+
+  map.fitBounds(bounds, {padding: [20,20]});
+</script>
+</body>
+</html>
